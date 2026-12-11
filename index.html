@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a5e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>Asistencia · Liceo de Cariari</title>
+<style>
+:root{--azul:#123a5e;--azul2:#1d5487;--oro:#c9962b;--fondo:#f3f5f8;--borde:#d5dce5;--texto:#1d2733;--gris:#5f6b7a;
+  --verde:#1e7a46;--verdeF:#e6f4ec;--rojo:#b3261e;--rojoF:#fde8e6;--ambar:#9a6400;--ambarF:#fff3d6;--azulF:#e7f0fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:16px}
+.oculto{display:none!important}
+header{background:var(--azul);color:#fff;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1;font-weight:600;line-height:1.2}
+header small{display:block;font-weight:400;font-size:12px;opacity:.8}
+header button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:12px 12px 100px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;color:var(--azul);margin:4px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 16px;border:1px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer}
+.btn.pri{background:var(--azul);color:#fff}
+.btn.oro{background:var(--oro);border-color:var(--oro);color:#fff}
+.btn.chico{padding:7px 11px;font-size:14px}
+.btn:disabled{opacity:.5}
+.estado{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--gris)}
+.punto{width:10px;height:10px;border-radius:50%;background:var(--verde);flex:none}
+.punto.off{background:var(--rojo)}
+.aviso{border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.aviso.ambar{background:var(--ambarF);border:1px solid #f0d49a}
+.aviso.rojo{background:var(--rojoF);border:1px solid #f0b4ae}
+/* PIN */
+#pantPin{max-width:340px;margin:30px auto;text-align:center}
+#pinPuntos{display:flex;justify-content:center;gap:14px;margin:18px 0}
+#pinPuntos span{width:16px;height:16px;border-radius:50%;border:2px solid var(--azul)}
+#pinPuntos span.lleno{background:var(--azul)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.teclado button{font:inherit;font-size:24px;padding:16px 0;border-radius:12px;border:1px solid var(--borde);background:#fff;color:var(--texto)}
+.teclado button:active{background:var(--azulF)}
+/* listas del docente */
+.materia{margin-bottom:14px}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sec{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:left;font:inherit;color:var(--texto)}
+.sec b{display:block;font-size:18px;color:var(--azul)}
+.sec span{font-size:13px;color:var(--gris)}
+.sec.hecha{border-color:var(--verde);background:var(--verdeF)}
+.reciente{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #eef1f5;font-size:14px;gap:8px}
+.reciente:last-child{border-bottom:none}
+.tag{font-size:12px;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.tag.env{background:var(--verdeF);color:var(--verde)}
+.tag.pen{background:var(--ambarF);color:var(--ambar)}
+.tag.err{background:var(--rojoF);color:var(--rojo)}
+/* pasar lista */
+.fila-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fila-ctrl label{font-size:13px;color:var(--gris);display:block;margin-bottom:4px}
+input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--borde);border-radius:9px;background:#fff}
+.lecc{display:flex;gap:6px}
+.lecc button{width:42px;height:42px;border-radius:10px;border:1px solid var(--borde);background:#fff;font:inherit;font-weight:600}
+.lecc button.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+.resumen{display:flex;gap:8px;margin-top:12px;font-size:13px;flex-wrap:wrap}
+.resumen span{border-radius:20px;padding:4px 10px;background:#eef1f5}
+.est{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:6px;width:100%;font:inherit;color:var(--texto);text-align:left}
+.est .num{color:var(--gris);font-size:13px;width:22px;text-align:right;flex:none}
+.est .nom{flex:1;font-size:15px;line-height:1.25}
+.marca{min-width:52px;text-align:center;font-weight:700;border-radius:9px;padding:7px 6px;font-size:15px;flex:none}
+.m-P{background:var(--verdeF);color:var(--verde)}
+.m-A{background:var(--rojoF);color:var(--rojo)}
+.m-T{background:var(--ambarF);color:var(--ambar)}
+.m-J{background:var(--azulF);color:var(--azul2)}
+.barra-guardar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borde);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;z-index:6}
+.barra-guardar .btn{flex:1}
+/* hoja inferior */
+#fondo{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+#hoja{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px 14px;padding-bottom:max(16px,env(safe-area-inset-bottom));z-index:21;max-height:85vh;overflow:auto;max-width:640px;margin:0 auto}
+#hoja h3{margin:0 0 12px;font-size:17px}
+.opc-tit{font-size:13px;color:var(--gris);margin:12px 0 6px}
+.opcs{display:flex;gap:8px;flex-wrap:wrap}
+.opcs button{min-width:64px;padding:12px 10px;border-radius:10px;font:inherit;font-weight:700;border:2px solid transparent}
+.opcs button.sel{border-color:var(--texto)}
+.contacto{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #eef1f5;font-size:14px}
+.contacto a{text-decoration:none;font-weight:600;border-radius:8px;padding:7px 10px;font-size:13px}
+.contacto a.tel{background:var(--azulF);color:var(--azul2)}
+.contacto a.wa{background:var(--verdeF);color:var(--verde)}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;text-align:center}
+.vacio{color:var(--gris);font-size:14px;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+
+<!-- ============ PIN ============ -->
+<section id="pantPin" class="oculto">
+  <div style="font-size:13px;letter-spacing:.08em;color:var(--gris);text-transform:uppercase">Liceo de Cariari</div>
+  <h1 style="color:var(--azul);margin:6px 0 2px">Asistencia 2027</h1>
+  <p style="color:var(--gris);margin:0">Escriba su PIN de 4 dígitos</p>
+  <div id="pinPuntos"><span></span><span></span><span></span><span></span></div>
+  <div id="pinError" class="aviso rojo oculto"></div>
+  <div class="teclado" id="teclado"></div>
+</section>
+
+<!-- ============ INICIO ============ -->
+<section id="pantInicio" class="oculto">
+  <header>
+    <h1><span id="nomDocente"></span><small id="subInicio"></small></h1>
+    <button id="btnMenu">Más</button>
+  </header>
+  <main>
+    <div class="tarjeta">
+      <div class="estado"><span class="punto" id="puntoRed"></span><span id="txtRed"></span></div>
+      <div id="avisoPend" class="aviso ambar oculto"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn chico pri" id="btnSync">Enviar pendientes</button>
+        <button class="btn chico" id="btnActualizar">Actualizar listas</button>
+      </div>
+    </div>
+    <div id="misListas"></div>
+    <h2>Listas recientes</h2>
+    <div class="tarjeta" id="recientes"></div>
+  </main>
+</section>
+
+<!-- ============ PASAR LISTA ============ -->
+<section id="pantLista" class="oculto">
+  <header>
+    <button id="btnVolver">‹ Volver</button>
+    <h1><span id="titLista"></span><small id="subLista"></small></h1>
+  </header>
+  <main>
+    <div class="tarjeta">
+      <div class="fila-ctrl">
+        <div><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
+        <div><label>Lecciones</label><div class="lecc" id="lecc"></div></div>
+      </div>
+      <div id="avisoLista" class="aviso ambar oculto"></div>
+      <div class="resumen" id="resumen"></div>
+      <p style="font-size:13px;color:var(--gris);margin:10px 0 0">Todos empiezan presentes. Toque a un estudiante para marcar ausencia, tardía o justificada.</p>
+    </div>
+    <div id="estudiantes"></div>
+  </main>
+  <div class="barra-guardar">
+    <button class="btn oro" id="btnGuardar">Guardar lista</button>
+  </div>
+</section>
+
+<div id="fondo" class="oculto"></div>
+<div id="hoja" class="oculto"></div>
+<div id="toast" class="oculto"></div>
+
+<script>
+/* ===================== CONFIGURACIÓN =====================
+   Pegue aquí la URL de la aplicación web del script «Asistencia 2027» (termina en /exec). */
+const CONFIG = {
+  URL: "https://script.google.com/macros/s/AKfycbxgxqTnUC4KF_2r693oayGeFSUMu_ZQMOawRIpGThYNIoRTAzoMXqD8wtQ1vkMqDt5oeQ/exec",
+  MAX_LECCIONES: 6,
+  VERSION: "App Asistencia 1.0"
+};
+
+const $ = s => document.querySelector(s);
+const K = { pin: "asis_pin", datos: "asis_datos", listas: "asis_listas", lecc: "asis_lecc" };
+const store = {
+  get(k, def){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e){ return def; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let pin = store.get(K.pin, "");
+let datos = store.get(K.datos, null);
+let listas = store.get(K.listas, {});          // id → lista guardada en el celular
+let actual = null;                               // lista abierta
+let enviando = false;
+
+/* ---------- utilidades ---------- */
+function hoyISO(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function fechaBonita(iso){ const [a, m, d] = iso.split("-"); const dias = ["dom","lun","mar","mié","jue","vie","sáb"]; return dias[new Date(+a, m - 1, +d).getDay()] + " " + d + "/" + m; }
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+function idLocal(fecha, materia, entrada){ return [fecha, materia, entrada].join("|"); }
+function tipoMarca(m){ if (!m || m === "P") return "P"; if (/Aj$/i.test(m)) return "J"; if (/ta$/i.test(m)) return "T"; return "A"; }
+function toast(t, ms = 2600){ const e = $("#toast"); e.textContent = t; e.classList.remove("oculto"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add("oculto"), ms); }
+function mostrar(id){ ["#pantPin","#pantInicio","#pantLista"].forEach(p => $(p).classList.toggle("oculto", p !== id)); window.scrollTo(0, 0); }
+function guardarListas(){ if (!store.set(K.listas, listas)) toast("El celular no tiene espacio para guardar. Envíe los pendientes."); }
+function pendientes(){ return Object.values(listas).filter(l => l.estado !== "enviada"); }
+
+async function api(accion, extra, ms = 25000){
+  if (!CONFIG.URL) throw new Error("La app todavía no está conectada (falta la URL en CONFIG).");
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(CONFIG.URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ accion, pin }, extra || {})), signal: ctrl.signal });
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.error || "Error del servidor"); e.servidor = true; throw e; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+
+/* ---------- PIN ---------- */
+let pinTec = "";
+function montarTeclado(){
+  const t = $("#teclado"); t.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k => {
+    const b = document.createElement("button"); b.textContent = k; b.type = "button";
+    if (!k) b.style.visibility = "hidden";
+    b.onclick = () => teclaPin(k);
+    t.appendChild(b);
+  });
+}
+function pintarPuntos(){ document.querySelectorAll("#pinPuntos span").forEach((s, i) => s.classList.toggle("lleno", i < pinTec.length)); }
+async function teclaPin(k){
+  if (k === "⌫") pinTec = pinTec.slice(0, -1);
+  else if (/\d/.test(k) && pinTec.length < 4) pinTec += k;
+  pintarPuntos();
+  if (pinTec.length === 4) {
+    const intento = pinTec; pinTec = ""; pintarPuntos();
+    $("#pinError").classList.add("oculto");
+    // Sin señal: si es el mismo PIN que ya entró en este celular, entra con las listas guardadas
+    const anterior = pin; pin = intento;
+    try {
+      toast("Entrando…", 8000);
+      const r = await api("entrar");
+      datos = r; store.set(K.pin, pin); store.set(K.datos, datos);
+      if (anterior && anterior !== pin) { /* otro docente en el mismo celular: listas aparte */ listas = {}; guardarListas(); }
+      $("#toast").classList.add("oculto");
+      irInicio(); sincronizar(true);
+    } catch (e) {
+      $("#toast").classList.add("oculto");
+      if (!e.servidor && datos && anterior === intento) { pin = intento; irInicio(); toast("Sin señal: usando las listas guardadas en el celular."); return; }
+      pin = anterior;
+      const er = $("#pinError"); er.textContent = e.servidor ? e.message : "No hay conexión. La primera vez necesita internet para descargar sus listas.";
+      er.classList.remove("oculto");
+    }
+  }
+}
+
+/* ---------- INICIO ---------- */
+function irInicio(){
+  mostrar("#pantInicio");
+  $("#nomDocente").textContent = datos.docente;
+  $("#subInicio").textContent = "Listas actualizadas: " + (datos.actualizado || "—");
+  pintarRed(); pintarMisListas(); pintarRecientes();
+}
+function pintarRed(){
+  const on = navigator.onLine;
+  $("#puntoRed").classList.toggle("off", !on);
+  $("#txtRed").textContent = on ? "Con conexión" : "Sin conexión: las listas se guardan en el celular";
+  const p = pendientes();
+  const a = $("#avisoPend");
+  a.classList.toggle("oculto", !p.length);
+  a.textContent = p.length === 1 ? "1 lista guardada en el celular sin enviar." : p.length + " listas guardadas en el celular sin enviar.";
+  $("#btnSync").disabled = !p.length;
+}
+function pintarMisListas(){
+  const hoy = hoyISO(), cont = $("#misListas"); cont.innerHTML = "";
+  if (!datos.materias.length) { cont.innerHTML = '<div class="tarjeta vacio">No tiene secciones asignadas. Consulte con la dirección.</div>'; return; }
+  datos.materias.forEach((m, mi) => {
+    const d = document.createElement("div"); d.className = "materia";
+    d.innerHTML = `<h2>${esc(m.materia)}</h2><div class="secs"></div>`;
+    m.listas.forEach((l, li) => {
+      const hecha = listas[idLocal(hoy, m.materia, l.entrada)];
+      const b = document.createElement("button"); b.className = "sec" + (hecha ? " hecha" : "");
+      b.innerHTML = `<b>${esc(l.seccion)}</b><span>${l.grupo ? esc(l.grupo) + " · " : ""}${l.estudiantes.length} est.${hecha ? " · ✓ hoy" : ""}</span>`;
+      b.onclick = () => abrirLista(mi, li, hoy);
+      d.querySelector(".secs").appendChild(b);
+    });
+    cont.appendChild(d);
+  });
+}
+function pintarRecientes(){
+  const r = Object.values(listas).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 15);
+  const c = $("#recientes");
+  if (!r.length) { c.innerHTML = '<div class="vacio">Todavía no ha pasado lista en este celular.</div>'; return; }
+  c.innerHTML = "";
+  r.forEach(l => {
+    const aus = Object.values(l.marcas).filter(m => tipoMarca(m) !== "P").length;
+    const tag = l.estado === "enviada" ? '<span class="tag env">Enviada</span>' : l.estado === "error" ? '<span class="tag err">Revisar</span>' : '<span class="tag pen">Pendiente</span>';
+    const d = document.createElement("div"); d.className = "reciente";
+    d.innerHTML = `<div><b>${esc(l.seccion)}</b>${l.grupo ? " " + esc(l.grupo) : ""} · ${esc(l.materia)}<br><span style="color:var(--gris)">${fechaBonita(l.fecha)} · ${l.lecciones} lecc. · ${aus} con marca${l.error ? " · " + esc(l.error) : ""}</span></div>${tag}`;
+    d.style.cursor = "pointer";
+    d.onclick = () => {
+      const mi = datos.materias.findIndex(m => m.materia === l.materia);
+      const li = mi >= 0 ? datos.materias[mi].listas.findIndex(x => x.entrada === l.entrada) : -1;
+      if (li < 0) { toast("Esa sección ya no está en sus listas."); return; }
+      abrirLista(mi, li, l.fecha);
+    };
+    c.appendChild(d);
+  });
+}
+
+/* ---------- PASAR LISTA ---------- */
+async function abrirLista(mi, li, fecha){
+  const m = datos.materias[mi], l = m.listas[li];
+  const id = idLocal(fecha, m.materia, l.entrada);
+  const prev = listas[id];
+  const leccPrev = store.get(K.lecc, {})[m.materia + "|" + l.entrada] || 2;
+  actual = { mi, li, id, fecha, materia: m.materia, entrada: l.entrada, seccion: l.seccion, grupo: l.grupo,
+    lecciones: prev ? prev.lecciones : leccPrev, marcas: prev ? Object.assign({}, prev.marcas) : {}, cambios: false, existia: !!prev };
+  mostrar("#pantLista");
+  $("#titLista").textContent = l.seccion + (l.grupo ? " · " + l.grupo : "");
+  $("#subLista").textContent = m.materia;
+  $("#fecha").value = fecha; $("#fecha").max = hoyISO();
+  pintarLecc(); pintarEstudiantes();
+  const av = $("#avisoLista");
+  av.classList.toggle("oculto", !prev);
+  if (prev) av.textContent = prev.estado === "enviada" ? "Esta lista ya se envió. Si hace cambios, toque Guardar para corregirla." : "Esta lista está guardada en el celular y falta enviarla.";
+  // Si no está en el celular pero hay señal, buscar si ya se pasó (desde otro celular)
+  if (!prev && navigator.onLine && CONFIG.URL) {
+    try {
+      const r = await api("consultar", { fecha, materia: m.materia, entrada: l.entrada }, 12000);
+      if (r.existe && actual && actual.id === id && !actual.cambios) {
+        actual.lecciones = r.lecciones || actual.lecciones; actual.marcas = r.marcas || {}; actual.existia = true;
+        pintarLecc(); pintarEstudiantes();
+        av.textContent = "Esta lista ya se había enviado (recibida " + r.recibida + "). Puede corregirla y guardar.";
+        av.classList.remove("oculto");
+      }
+    } catch (e) { /* sin señal: sigue normal */ }
+  }
+}
+function estudiantesActuales(){ return datos.materias[actual.mi].listas[actual.li].estudiantes; }
+function pintarLecc(){
+  const c = $("#lecc"); c.innerHTML = "";
+  for (let n = 1; n <= CONFIG.MAX_LECCIONES; n++) {
+    const b = document.createElement("button"); b.textContent = n; b.className = n === actual.lecciones ? "sel" : "";
+    b.onclick = () => cambiarLecc(n);
+    c.appendChild(b);
+  }
+}
+function cambiarLecc(n){
+  // Ajusta marcas que pasan del nuevo número de lecciones (ej. 3A con 2 lecciones → 2A)
+  let ajustadas = 0;
+  Object.keys(actual.marcas).forEach(c => {
+    const mm = String(actual.marcas[c]).match(/^(\d+)(.*)$/);
+    if (mm && +mm[1] > n) { actual.marcas[c] = n + mm[2]; ajustadas++; }
+  });
+  actual.lecciones = n; actual.cambios = true;
+  const k = store.get(K.lecc, {}); k[actual.materia + "|" + actual.entrada] = n; store.set(K.lecc, k);
+  pintarLecc(); pintarEstudiantes();
+  if (ajustadas) toast(ajustadas + " marca(s) ajustadas a " + n + " lecciones.");
+}
+function pintarEstudiantes(){
+  const est = estudiantesActuales(), c = $("#estudiantes"); c.innerHTML = "";
+  if (!est.length) { c.innerHTML = '<div class="tarjeta vacio">Esta lista no tiene estudiantes. Si es un medio grupo, la dirección debe repartirlo en A y B.</div>'; }
+  est.forEach((s, i) => {
+    const m = actual.marcas[s.c] || "P";
+    const b = document.createElement("button"); b.className = "est";
+    b.innerHTML = `<span class="num">${i + 1}</span><span class="nom">${esc(s.n)}</span><span class="marca m-${tipoMarca(m)}">${esc(m)}</span>`;
+    b.onclick = () => abrirHoja(s);
+    c.appendChild(b);
+  });
+  const cnt = { P: 0, A: 0, T: 0, J: 0 };
+  est.forEach(s => cnt[tipoMarca(actual.marcas[s.c])]++);
+  $("#resumen").innerHTML = `<span class="m-P">Presentes ${cnt.P}</span><span class="m-A">Ausentes ${cnt.A}</span><span class="m-T">Tardías ${cnt.T}</span><span class="m-J">Justificadas ${cnt.J}</span>`;
+}
+function abrirHoja(s){
+  const n = actual.lecciones, act = actual.marcas[s.c] || "P";
+  const grupo = (tit, suf, cls) => {
+    let h = `<div class="opc-tit">${tit}</div><div class="opcs">`;
+    for (let i = 1; i <= n; i++) { const v = i + suf; h += `<button class="m-${cls}${act === v ? " sel" : ""}" data-v="${v}">${v}</button>`; }
+    return h + "</div>";
+  };
+  let h = `<h3>${esc(s.n)}</h3><div class="opcs"><button class="m-P${act === "P" ? " sel" : ""}" data-v="P" style="flex:1">Presente</button></div>`;
+  h += grupo("Ausente (lecciones)", "A", "A") + grupo("Tardía (lecciones)", "ta", "T") + grupo("Ausencia justificada (lecciones)", "Aj", "J");
+  if (s.e && s.e.length) {
+    h += `<div class="opc-tit" style="margin-top:16px">Encargados</div>`;
+    s.e.forEach(en => {
+      en.t.forEach(t => {
+        const dig = t.replace(/\D/g, ""); const wa = dig.length === 8 ? "506" + dig : dig;
+        h += `<div class="contacto"><span>${esc(en.n || "Encargado")}${en.r ? " · " + esc(en.r) : ""}<br><span style="color:var(--gris)">${esc(t)}</span></span>
+          <span style="display:flex;gap:6px"><a class="tel" href="tel:${esc(t.replace(/\s/g, ""))}">Llamar</a><a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a></span></div>`;
+      });
+    });
+  }
+  h += `<button class="btn" style="width:100%;margin-top:14px" id="btnCerrarHoja">Cerrar</button>`;
+  const hoja = $("#hoja"); hoja.innerHTML = h;
+  hoja.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    if (b.dataset.v === "P") delete actual.marcas[s.c]; else actual.marcas[s.c] = b.dataset.v;
+    actual.cambios = true; cerrarHoja(); pintarEstudiantes();
+  });
+  $("#btnCerrarHoja").onclick = cerrarHoja;
+  hoja.classList.remove("oculto"); $("#fondo").classList.remove("oculto");
+}
+function cerrarHoja(){ $("#hoja").classList.add("oculto"); $("#fondo").classList.add("oculto"); }
+$("#fondo").onclick = cerrarHoja;
+
+$("#fecha").addEventListener("change", () => {
+  const f = $("#fecha").value;
+  if (!f) return;
+  if (f > hoyISO()) { toast("No se puede pasar lista de una fecha futura."); $("#fecha").value = actual.fecha; return; }
+  if (actual.cambios && !confirm("Tiene cambios sin guardar en esta lista. ¿Cambiar de fecha y perderlos?")) { $("#fecha").value = actual.fecha; return; }
+  abrirLista(actual.mi, actual.li, f);
+});
+$("#btnVolver").onclick = () => {
+  if (actual && actual.cambios && !confirm("Tiene cambios sin guardar. ¿Salir sin guardar?")) return;
+  actual = null; irInicio();
+};
+$("#btnGuardar").onclick = () => {
+  const est = estudiantesActuales();
+  const marcas = {};
+  est.forEach(s => { if (actual.marcas[s.c]) marcas[s.c] = actual.marcas[s.c]; });
+  const ahora = new Date();
+  listas[actual.id] = {
+    id: actual.id, fecha: actual.fecha, materia: actual.materia, entrada: actual.entrada, seccion: actual.seccion, grupo: actual.grupo,
+    lecciones: actual.lecciones, marcas, total: est.length,
+    hora: ahora.toLocaleString("es-CR", { hour12: false }), estado: "pendiente"
+  };
+  guardarListas();
+  actual.cambios = false;
+  toast("Lista guardada en el celular.");
+  actual = null; irInicio();
+  sincronizar(false);
+};
+
+/* ---------- ENVÍO ---------- */
+async function sincronizar(silencioso){
+  const p = pendientes();
+  if (!p.length || enviando) { pintarRed(); return; }
+  if (!navigator.onLine) { if (!silencioso) toast("Sin conexión. Se enviará cuando vuelva la señal."); pintarRed(); return; }
+  enviando = true; $("#btnSync").disabled = true; $("#btnSync").textContent = "Enviando…";
+  try {
+    const porNombre = {};
+    datos.materias.forEach(m => m.listas.forEach(l => l.estudiantes.forEach(s => porNombre[s.c] = s.n)));
+    const env = p.map(l => ({ id: l.id, fecha: l.fecha, materia: l.materia, entrada: l.entrada, lecciones: l.lecciones, total: l.total, hora: l.hora,
+      marcas: Object.keys(l.marcas).map(c => ({ c, n: porNombre[c] || "", marca: l.marcas[c] })) }));
+    const r = await api("enviar", { listas: env });
+    (r.guardadas || []).forEach(id => { if (listas[id]) { listas[id].estado = "enviada"; delete listas[id].error; } });
+    (r.rechazadas || []).forEach(x => { if (listas[x.id]) { listas[x.id].estado = "error"; listas[x.id].error = x.error; } });
+    guardarListas();
+    if (!silencioso || (r.guardadas || []).length) toast((r.guardadas || []).length + " lista(s) enviadas." + ((r.rechazadas || []).length ? " Hay listas para revisar." : ""));
+  } catch (e) {
+    if (!silencioso) toast(e.servidor ? e.message : "No se pudo enviar. Queda guardado; se intentará de nuevo.");
+  } finally {
+    enviando = false; $("#btnSync").textContent = "Enviar pendientes";
+    if (!$("#pantInicio").classList.contains("oculto")) { pintarRed(); pintarRecientes(); }
+  }
+}
+$("#btnSync").onclick = () => sincronizar(false);
+$("#btnActualizar").onclick = async () => {
+  if (!navigator.onLine) { toast("Necesita conexión para actualizar las listas."); return; }
+  try { toast("Actualizando…", 8000); datos = await api("entrar"); store.set(K.datos, datos); irInicio(); toast("Listas actualizadas."); }
+  catch (e) { toast(e.servidor ? e.message : "No se pudo actualizar."); }
+};
+$("#btnMenu").onclick = () => {
+  const p = pendientes().length;
+  const hoja = $("#hoja");
+  hoja.innerHTML = `<h3>${esc(datos.docente)}</h3>
+    <p style="font-size:14px;color:var(--gris)">${CONFIG.VERSION}${datos.version ? " · " + esc(datos.version) : ""}</p>
+    <button class="btn" style="width:100%;margin-bottom:8px" id="btnSalir">Salir de este celular</button>
+    ${p ? `<div class="aviso ambar">Tiene ${p} lista(s) sin enviar. Envíelas antes de salir.</div>` : ""}
+    <button class="btn" style="width:100%" id="btnCerrarHoja">Cerrar</button>`;
+  hoja.classList.remove("oculto"); $("#fondo").classList.remove("oculto");
+  $("#btnCerrarHoja").onclick = cerrarHoja;
+  $("#btnSalir").onclick = () => {
+    if (p && !confirm("Hay listas sin enviar y se perderán. ¿Salir de todos modos?")) return;
+    store.del(K.pin); store.del(K.datos); store.del(K.listas); pin = ""; datos = null; listas = {};
+    cerrarHoja(); mostrar("#pantPin");
+  };
+};
+window.addEventListener("online", () => { pintarRed(); sincronizar(true); });
+window.addEventListener("offline", pintarRed);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && datos) sincronizar(true); });
+
+/* ---------- inicio de la app ---------- */
+montarTeclado();
+if (pin && datos) { irInicio(); sincronizar(true); } else mostrar("#pantPin");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
