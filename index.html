@@ -90,6 +90,36 @@ input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--borde);bor
 .contacto a{text-decoration:none;font-weight:600;border-radius:8px;padding:7px 10px;font-size:13px}
 .contacto a.tel{background:var(--azulF);color:var(--azul2)}
 .contacto a.wa{background:var(--verdeF);color:var(--verde)}
+.pestanas{display:flex;background:#fff;border-bottom:1px solid var(--borde);position:sticky;top:56px;z-index:4}
+.pestanas button{flex:1;padding:12px 0;font:inherit;font-weight:600;border:none;background:none;color:var(--gris);border-bottom:3px solid transparent}
+.pestanas button.sel{color:var(--azul);border-bottom-color:var(--oro)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:8px 12px;border-radius:20px;border:1px solid var(--borde);background:#fff;font:inherit;font-size:14px}
+.chips button.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+.res{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:6px;width:100%;font:inherit;color:var(--texto);text-align:left}
+.res .info{flex:1;min-width:0}
+.res .info b{display:block;font-size:15px;font-weight:600;line-height:1.25}
+.res .info span{font-size:12.5px;color:var(--gris)}
+.sema{width:14px;height:14px;border-radius:50%;flex:none}
+.s-v{background:#2e9e5b}.s-a{background:#e0a100}.s-r{background:#d0342c}.s-g{background:#c4ccd6}
+.pts{text-align:center;flex:none;min-width:58px}
+.pts b{display:block;font-size:20px;color:var(--azul)}
+.pts span{font-size:11px;color:var(--gris)}
+.tabla{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}
+.tabla th,.tabla td{border-bottom:1px solid #eef1f5;padding:6px 4px;text-align:center}
+.tabla th:first-child,.tabla td:first-child{text-align:left}
+.mes{margin:10px 0}
+.mes h4{margin:0 0 6px;font-size:14px;color:var(--azul)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px;text-align:center}
+.cal .dn{color:var(--gris);font-size:11px}
+.cal .d{padding:6px 0;border-radius:6px;background:#f6f7f9;color:#9aa4b1;border:none;font:inherit;font-size:12px}
+.cal .d.l{background:var(--verdeF);color:var(--verde);font-weight:600}
+.cal .d.mA{background:var(--rojoF);color:var(--rojo);font-weight:700}
+.cal .d.mT{background:var(--ambarF);color:var(--ambar);font-weight:700}
+.cal .d.mJ{background:var(--azulF);color:var(--azul2);font-weight:700}
+.leyenda{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--gris)}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.badge{display:inline-block;font-size:12px;margin-left:4px}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;text-align:center}
 .vacio{color:var(--gris);font-size:14px;text-align:center;padding:16px}
 </style>
@@ -157,7 +187,20 @@ input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--borde);bor
     <button id="btnVolver">‹ Volver</button>
     <h1><span id="titLista"></span><small id="subLista"></small></h1>
   </header>
-  <main>
+  <div class="pestanas"><button id="tabLista" class="sel">Pasar lista</button><button id="tabResumen">Resumen</button></div>
+  <main id="vistaResumen" class="oculto">
+    <div class="tarjeta">
+      <div class="chips" id="chipsPer"></div>
+      <div id="infoRes" style="font-size:13px;color:var(--gris);margin-top:10px"></div>
+      <div class="leyenda" style="margin-top:8px"><span><i class="s-v"></i>Bien</span><span><i class="s-a"></i>Atención</span><span><i class="s-r"></i>Riesgo</span><span><i class="s-g"></i>Sin datos</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn chico" id="btnRefRes">Actualizar</button>
+        <button class="btn chico" id="btnCsv">Exportar a Excel</button>
+      </div>
+    </div>
+    <div id="listaRes"></div>
+  </main>
+  <main id="vistaLista">
     <div class="tarjeta">
       <div class="fila-ctrl">
         <div><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
@@ -169,7 +212,7 @@ input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--borde);bor
     </div>
     <div id="estudiantes"></div>
   </main>
-  <div class="barra-guardar">
+  <div class="barra-guardar" id="barraGuardar">
     <button class="btn oro" id="btnGuardar">Guardar lista</button>
   </div>
 </section>
@@ -184,11 +227,11 @@ input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--borde);bor
 const CONFIG = {
   URL: "https://script.google.com/macros/s/AKfycbxgxqTnUC4KF_2r693oayGeFSUMu_ZQMOawRIpGThYNIoRTAzoMXqD8wtQ1vkMqDt5oeQ/exec",
   MAX_LECCIONES: 6,
-  VERSION: "App Asistencia 1.1"
+  VERSION: "App Asistencia 1.2"
 };
 
 const $ = s => document.querySelector(s);
-const K = { token: "asis_token", correo: "asis_correo", pinh: "asis_pinh", datos: "asis_datos", listas: "asis_listas", lecc: "asis_lecc", pinViejo: "asis_pin" };
+const K = { resumen: "asis_resumen", token: "asis_token", correo: "asis_correo", pinh: "asis_pinh", datos: "asis_datos", listas: "asis_listas", lecc: "asis_lecc", pinViejo: "asis_pin" };
 const store = {
   get(k, def){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e){ return def; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } },
@@ -203,6 +246,8 @@ let datos = store.get(K.datos, null);
 let listas = store.get(K.listas, {});          // id → lista guardada en el celular
 let actual = null;                               // lista abierta
 let enviando = false;
+let resumen = store.get(K.resumen, null);        // datos del servidor para calcular el resumen
+let perSel = null;                                // 0 = I periodo, 1 = II periodo, 2 = curso
 
 /* ---------- utilidades ---------- */
 function hoyISO(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
@@ -336,6 +381,7 @@ function irInicio(){
   $("#nomDocente").textContent = datos.docente;
   $("#subInicio").textContent = "Listas actualizadas: " + (datos.actualizado || "—");
   pintarRed(); pintarMisListas(); pintarRecientes();
+  if (!irInicio.cargado && navigator.onLine && pin) { irInicio.cargado = true; cargarResumen(true); }
 }
 function pintarRed(){
   const on = navigator.onLine;
@@ -356,7 +402,9 @@ function pintarMisListas(){
     m.listas.forEach((l, li) => {
       const hecha = listas[idLocal(hoy, m.materia, l.entrada)];
       const b = document.createElement("button"); b.className = "sec" + (hecha ? " hecha" : "");
-      b.innerHTML = `<b>${esc(l.seccion)}</b><span>${l.grupo ? esc(l.grupo) + " · " : ""}${l.estudiantes.length} est.${hecha ? " · ✓ hoy" : ""}</span>`;
+      const al = alertasLista(m.materia, l);
+      b.innerHTML = `<b>${esc(l.seccion)}</b><span>${l.grupo ? esc(l.grupo) + " · " : ""}${l.estudiantes.length} est.${hecha ? " · ✓ hoy" : ""}</span>`
+        + (al.r || al.a ? `<span style="display:block;margin-top:3px">${al.r ? "🔴 " + al.r : ""}${al.r && al.a ? " · " : ""}${al.a ? "🟡 " + al.a : ""}</span>` : "");
       b.onclick = () => abrirLista(mi, li, hoy);
       d.querySelector(".secs").appendChild(b);
     });
@@ -392,7 +440,7 @@ async function abrirLista(mi, li, fecha){
   const leccPrev = store.get(K.lecc, {})[m.materia + "|" + l.entrada] || 2;
   actual = { mi, li, id, fecha, materia: m.materia, entrada: l.entrada, seccion: l.seccion, grupo: l.grupo,
     lecciones: prev ? prev.lecciones : leccPrev, marcas: prev ? Object.assign({}, prev.marcas) : {}, cambios: false, existia: !!prev };
-  mostrar("#pantLista");
+  mostrar("#pantLista"); verPestana("lista");
   $("#titLista").textContent = l.seccion + (l.grupo ? " · " + l.grupo : "");
   $("#subLista").textContent = m.materia;
   $("#fecha").value = fecha; $("#fecha").max = hoyISO();
@@ -507,6 +555,203 @@ $("#btnGuardar").onclick = () => {
   sincronizar(false);
 };
 
+/* ---------- RESUMEN (REAC 45509-MEP, arts. 37 y 54) ---------- */
+async function cargarResumen(silencioso){
+  if (!navigator.onLine || !pin || !token) { if (!silencioso) toast("Sin conexión: se muestra el último resumen guardado."); return false; }
+  try {
+    const r = await api("resumen", {}, 30000);
+    resumen = r; store.set(K.resumen, r);
+    if (!$("#pantInicio").classList.contains("oculto")) pintarMisListas();
+    if (!$("#vistaResumen").classList.contains("oculto")) pintarResumen();
+    if (!silencioso) toast("Resumen actualizado.");
+    return true;
+  } catch (e) { if (!silencioso) toast(e.servidor ? e.message : "No se pudo actualizar el resumen."); return false; }
+}
+function datosLista(materia, entrada){ return resumen && resumen.listas ? resumen.listas[materia + "|" + entrada] : null; }
+function periodoDe(fecha){ return resumen && resumen.conf && resumen.conf.inicio2 && fecha >= resumen.conf.inicio2 ? 1 : 0; }
+function partesMarca(m){
+  const x = String(m || "").match(/^(\d+)\s*(Aj|ta|A)$/i);
+  if (!x) return null;
+  const t = x[2].toLowerCase();
+  return { n: +x[1], t: t === "aj" ? "J" : t === "ta" ? "T" : "A" };
+}
+function puntaje37(pct){ return pct < 0.10 ? 5 : pct < 0.20 ? 4 : pct < 0.30 ? 3 : pct < 0.40 ? 2 : pct < 0.50 ? 1 : 0; }
+// Estadísticas de un estudiante: [I periodo, II periodo, curso]
+function estadisticas(L, ced){
+  const s = [0, 1, 2].map(() => ({ lecc: 0, A: 0, T: 0, J: 0 }));
+  (L.fechas || []).forEach(([f, n]) => { s[periodoDe(f)].lecc += n; s[2].lecc += n; });
+  ((L.est || {})[ced] || []).forEach(([f, m]) => {
+    const p = partesMarca(m); if (!p) return;
+    s[periodoDe(f)][p.t] += p.n; s[2][p.t] += p.n;
+  });
+  s.forEach(x => {
+    x.inj = x.A + x.T * 0.5;                          // art. 37: tardía < 10 min = media ausencia
+    x.pct = x.lecc ? x.inj / x.lecc : 0;
+    x.puntaje = x.lecc ? puntaje37(x.pct) : null;
+  });
+  // Art. 54: asistencia del curso, solo ausencias injustificadas (A)
+  s.asis54 = s[2].lecc ? (1 - s[2].A / s[2].lecc) * 100 : null;
+  return s;
+}
+function semaforo(st, per){
+  const c = resumen && resumen.conf || { alerta54: 85, minimo54: 80 };
+  const p = st[per];
+  if (!p.lecc && st.asis54 === null) return "g";
+  const pun = per === 2 ? Math.min(...[st[0], st[1]].filter(x => x.lecc).map(x => x.puntaje).concat([5])) : p.puntaje;
+  if ((st.asis54 !== null && st.asis54 < c.minimo54) || (pun !== null && pun <= 3)) return "r";
+  if ((st.asis54 !== null && st.asis54 < c.alerta54) || pun === 4) return "a";
+  return "v";
+}
+function alertasLista(materia, l){
+  const L = datosLista(materia, l.entrada); const out = { r: 0, a: 0 };
+  if (!L) return out;
+  const per = periodoDe(hoyISO());
+  l.estudiantes.forEach(s => { const k = semaforo(estadisticas(L, s.c), per); if (k === "r") out.r++; else if (k === "a") out.a++; });
+  return out;
+}
+function nombreNatural(n){ const p = String(n).split(","); return p.length > 1 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function pctTxt(x){ return (Math.round(x * 1000) / 10).toLocaleString("es-CR") + " %"; }
+function fechaCorta(iso){ const [a, m, d] = iso.split("-"); return d + "/" + m; }
+const NOM_PER = ["I periodo", "II periodo", "Curso lectivo"];
+
+function verPestana(cual){
+  const res = cual === "resumen";
+  $("#tabLista").classList.toggle("sel", !res); $("#tabResumen").classList.toggle("sel", res);
+  $("#vistaLista").classList.toggle("oculto", res); $("#vistaResumen").classList.toggle("oculto", !res);
+  $("#barraGuardar").classList.toggle("oculto", res);
+  if (res) { if (perSel === null) perSel = periodoDe(hoyISO()); pintarResumen(); }
+  window.scrollTo(0, 0);
+}
+$("#tabLista").onclick = () => verPestana("lista");
+$("#tabResumen").onclick = () => verPestana("resumen");
+$("#btnRefRes").onclick = () => cargarResumen(false);
+
+function pintarResumen(){
+  const chips = $("#chipsPer"); chips.innerHTML = "";
+  NOM_PER.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t; b.className = i === perSel ? "sel" : ""; b.onclick = () => { perSel = i; pintarResumen(); }; chips.appendChild(b); });
+  const cont = $("#listaRes"); cont.innerHTML = "";
+  const L = datosLista(actual.materia, actual.entrada);
+  const pend = pendientes().filter(x => x.materia === actual.materia && x.entrada === actual.entrada).length;
+  if (!resumen) { $("#infoRes").textContent = "Todavía no hay resumen. Toque Actualizar (necesita conexión)."; return; }
+  const delPer = L ? (L.fechas || []).filter(([f]) => perSel === 2 || periodoDe(f) === perSel) : [];
+  const lecc = delPer.reduce((a, [, n]) => a + n, 0);
+  const ultima = delPer.length ? delPer[delPer.length - 1][0] : "";
+  $("#infoRes").innerHTML = `Lecciones con lista (${NOM_PER[perSel]}): <b>${lecc}</b>${ultima ? " · última lista: " + fechaBonita(ultima) : ""}<br>
+    Datos al ${esc(resumen.actualizado)}${pend ? ` · <b style="color:var(--ambar)">${pend} lista(s) sin enviar no se incluyen</b>` : ""}<br>
+    Puntaje según el art. 37 del REAC (tardía = media ausencia). Art. 54: asistencia mínima ${resumen.conf.minimo54} % en el curso.`;
+  const est = estudiantesActuales().map(s => ({ s, st: L ? estadisticas(L, s.c) : estadisticas({}, s.c) }));
+  const orden = { r: 0, a: 1, v: 2, g: 3 };
+  est.forEach(x => x.k = semaforo(x.st, perSel));
+  est.sort((a, b) => orden[a.k] - orden[b.k] || b.st[perSel].inj - a.st[perSel].inj || a.s.n.localeCompare(b.s.n, "es"));
+  est.forEach(({ s, st, k }) => {
+    const p = st[perSel];
+    const b = document.createElement("button"); b.className = "res";
+    const ptsHtml = perSel === 2
+      ? `<b style="font-size:15px">${st[0].puntaje ?? "–"} | ${st[1].puntaje ?? "–"}</b><span>I P | II P</span>`
+      : `<b>${p.puntaje ?? "–"}</b><span>de 5</span>`;
+    b.innerHTML = `<span class="sema s-${k}"></span><span class="info"><b>${esc(s.n)}</b>
+      <span>A ${p.A} · ta ${p.T} · Aj ${p.J} · ${p.lecc ? pctTxt(p.pct) + " aus." : "sin lecciones"}${st.asis54 !== null ? " · Art. 54: " + Math.round(st.asis54) + " %" : ""}</span></span>
+      <span class="pts">${ptsHtml}</span>`;
+    b.onclick = () => fichaEstudiante(s, L);
+    cont.appendChild(b);
+  });
+  if (!est.length) cont.innerHTML = '<div class="tarjeta vacio">Esta lista no tiene estudiantes.</div>';
+}
+
+function calendario(L, ced, per){
+  const marcasDia = {};
+  ((L && L.est || {})[ced] || []).forEach(([f, m]) => { const p = partesMarca(m); if (p) marcasDia[f] = (marcasDia[f] ? marcasDia[f] + " " : "") + m; });
+  const dias = {};
+  (L && L.fechas || []).forEach(([f]) => { if (per === 2 || periodoDe(f) === per) dias[f] = true; });
+  const meses = [...new Set(Object.keys(dias).map(f => f.slice(0, 7)))].sort();
+  if (!meses.length) return '<p class="vacio">Todavía no hay listas en este periodo.</p>';
+  let h = "";
+  meses.forEach(mm => {
+    const [a, m] = mm.split("-").map(Number);
+    const primero = new Date(a, m - 1, 1).getDay(), total = new Date(a, m, 0).getDate();
+    const tm = new Date(a, m - 1, 1).toLocaleDateString("es-CR", { month: "long" });
+    h += `<div class="mes"><h4>${tm.charAt(0).toUpperCase() + tm.slice(1)} ${a}</h4><div class="cal">`;
+    ["D","L","K","M","J","V","S"].forEach(d => h += `<span class="dn">${d}</span>`);
+    for (let i = 0; i < primero; i++) h += "<span></span>";
+    for (let d = 1; d <= total; d++) {
+      const f = mm + "-" + String(d).padStart(2, "0");
+      const mk = marcasDia[f];
+      if (dias[f]) {
+        const t = mk ? partesMarca(mk.split(" ")[0]).t : "";
+        h += `<button class="d ${mk ? "m" + t : "l"}" data-f="${f}" title="${mk || "Presente"}">${mk ? esc(mk.split(" ")[0]) : d}</button>`;
+      } else h += `<span class="d">${d}</span>`;
+    }
+    h += "</div></div>";
+  });
+  return h;
+}
+
+function mensajeHogar(s, st, per){
+  const p = per === 2 ? st[2] : st[per];
+  const nom = nombreNatural(s.n);
+  const w = String(datos.docente).split(/\s+/);
+  const docente = w.length >= 3 ? w.slice(2).join(" ") + " " + w.slice(0, 2).join(" ") : datos.docente;   // «Apellidos Nombre» → «Nombre Apellidos»
+  let t = `Buenas. Le saluda ${docente}, docente de ${actual.materia} del Liceo de Cariari (sección ${actual.seccion}). `
+    + `Le informamos que ${nom} registra ${p.A} lección(es) de ausencia injustificada`
+    + (p.T ? ` y ${p.T} llegada(s) tardía(s)` : "") + ` en ${actual.materia} durante el ${["I periodo", "II periodo", "curso lectivo"][per]}. `;
+  if (st.asis54 !== null) t += `Su asistencia en la asignatura es de ${Math.round(st.asis54)} %. `;
+  if (st.asis54 !== null && st.asis54 < (resumen.conf.alerta54 || 85))
+    t += `Le recordamos que el artículo 54 del REAC exige al menos un ${resumen.conf.minimo54} % de asistencia para tener derecho a pruebas de ampliación. `;
+  t += "Si alguna ausencia tiene justificación, puede presentarla por escrito dentro de los 3 días hábiles siguientes al regreso del estudiante. Muchas gracias.";
+  return t;
+}
+
+function fichaEstudiante(s, L){
+  const st = estadisticas(L || {}, s.c);
+  const fila = (n, x) => `<tr><td>${n}</td><td>${x.lecc}</td><td>${x.A}</td><td>${x.T}</td><td>${x.J}</td><td>${x.lecc ? pctTxt(x.pct) : "–"}</td><td><b>${x.puntaje ?? "–"}</b></td></tr>`;
+  const c = resumen.conf;
+  const e54 = st.asis54 === null ? "Sin datos todavía"
+    : st.asis54 < c.minimo54 ? `🔴 ${Math.round(st.asis54)} %: por debajo del ${c.minimo54} % (sin derecho a ampliación si no mejora)`
+    : st.asis54 < c.alerta54 ? `🟡 ${Math.round(st.asis54)} %: se acerca al ${c.minimo54} %`
+    : `🟢 ${Math.round(st.asis54)} %`;
+  let h = `<h3>${esc(nombreNatural(s.n))}</h3>
+    <table class="tabla"><tr><th></th><th>Lecc.</th><th>A</th><th>ta</th><th>Aj</th><th>% aus.</th><th>Pts.</th></tr>
+    ${fila("I periodo", st[0])}${fila("II periodo", st[1])}</table>
+    <div style="font-size:14px;margin-bottom:6px"><b>Art. 54 (curso):</b> ${e54}</div>
+    <div class="opc-tit">Calendario · ${NOM_PER[perSel]} — toque un día para abrir esa lista y justificar o corregir</div>
+    <div class="leyenda"><span><i style="background:var(--verdeF)"></i>Presente</span><span><i style="background:var(--rojoF)"></i>Ausente</span><span><i style="background:var(--ambarF)"></i>Tardía</span><span><i style="background:var(--azulF)"></i>Justificada</span></div>
+    ${calendario(L, s.c, perSel)}`;
+  const msg = mensajeHogar(s, st, perSel);
+  h += `<div class="opc-tit" style="margin-top:14px">Informar al hogar</div>
+    <div style="font-size:13px;background:#f6f7f9;border-radius:8px;padding:8px 10px;margin-bottom:6px">${esc(msg)}</div>
+    <button class="btn chico" id="btnCopiarMsg">Copiar mensaje</button>`;
+  (s.e || []).forEach(en => en.t.forEach(t => {
+    const dig = t.replace(/\D/g, ""); const wa = dig.length === 8 ? "506" + dig : dig;
+    h += `<div class="contacto"><span>${esc(en.n || "Encargado")}${en.r ? " · " + esc(en.r) : ""}<br><span style="color:var(--gris)">${esc(t)}</span></span>
+      <span style="display:flex;gap:6px"><a class="tel" href="tel:${esc(t.replace(/\s/g, ""))}">Llamar</a><a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></span></div>`;
+  }));
+  if (!(s.e || []).length) h += `<p style="font-size:13px;color:var(--gris)">No hay teléfonos de encargados en Matrícula.</p>`;
+  h += `<button class="btn" style="width:100%;margin-top:14px" id="btnCerrarHoja">Cerrar</button>`;
+  const hoja = $("#hoja"); hoja.innerHTML = h;
+  hoja.querySelectorAll(".cal button[data-f]").forEach(b => b.onclick = () => { cerrarHoja(); abrirLista(actual.mi, actual.li, b.dataset.f); });
+  $("#btnCopiarMsg").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("Mensaje copiado."); } catch (e) { toast("No se pudo copiar."); } };
+  $("#btnCerrarHoja").onclick = cerrarHoja;
+  hoja.classList.remove("oculto"); $("#fondo").classList.remove("oculto");
+}
+
+$("#btnCsv").onclick = () => {
+  const L = datosLista(actual.materia, actual.entrada) || {};
+  const n = x => String(x).replace(".", ",");
+  const filas = [["Estudiante", "Cédula", "Lecc. I P", "A I P", "ta I P", "Aj I P", "% aus. I P", "Puntaje I P",
+    "Lecc. II P", "A II P", "ta II P", "Aj II P", "% aus. II P", "Puntaje II P", "Asistencia curso % (art. 54)", "Art. 54"]];
+  estudiantesActuales().forEach(s => {
+    const st = estadisticas(L, s.c); const c = resumen ? resumen.conf : { minimo54: 80 };
+    const p = x => [x.lecc, x.A, x.T, x.J, x.lecc ? n(Math.round(x.pct * 1000) / 10) : "", x.puntaje ?? ""];
+    filas.push([nombreNatural(s.n), s.c, ...p(st[0]), ...p(st[1]), st.asis54 === null ? "" : n(Math.round(st.asis54 * 10) / 10),
+      st.asis54 === null ? "" : st.asis54 < c.minimo54 ? "Bajo el mínimo" : "Cumple"]);
+  });
+  const csv = "\ufeff" + filas.map(f => f.map(v => /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `Asistencia_${actual.materia}_${actual.entrada}_${hoyISO()}.csv`.replace(/[^\w.\-áéíóúñÁÉÍÓÚÑ]+/g, "_");
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
 /* ---------- ENVÍO ---------- */
 async function sincronizar(silencioso){
   const p = pendientes();
@@ -522,6 +767,7 @@ async function sincronizar(silencioso){
     (r.guardadas || []).forEach(id => { if (listas[id]) { listas[id].estado = "enviada"; delete listas[id].error; } });
     (r.rechazadas || []).forEach(x => { if (listas[x.id]) { listas[x.id].estado = "error"; listas[x.id].error = x.error; } });
     guardarListas();
+    if ((r.guardadas || []).length) cargarResumen(true);
     if (!silencioso || (r.guardadas || []).length) toast((r.guardadas || []).length + " lista(s) enviadas." + ((r.rechazadas || []).length ? " Hay listas para revisar." : ""));
   } catch (e) {
     if (!silencioso) toast(e.servidor ? e.message : "No se pudo enviar. Queda guardado; se intentará de nuevo.");
@@ -550,7 +796,8 @@ $("#btnMenu").onclick = () => {
     if (p && !confirm("Hay listas sin enviar y se perderán. ¿Salir de todos modos?")) return;
     if (navigator.onLine) api("salir").catch(() => {});
     setTimeout(() => {
-      [K.token, K.pinh, K.datos, K.listas, K.correo].forEach(k => store.del(k));
+      [K.token, K.pinh, K.datos, K.listas, K.correo, K.resumen].forEach(k => store.del(k));
+      resumen = null;
       token = ""; pin = ""; datos = null; listas = {};
       cerrarHoja(); irCorreo();
     }, 300);
